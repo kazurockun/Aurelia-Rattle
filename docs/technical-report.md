@@ -1,7 +1,7 @@
 <!--
   本ファイルは研究資料パッケージ Aurelia-Public の README.md（技術レポート、417行）を
   リポジトリ構成に合わせて移したものです。本文は原則そのまま保持し、変更は次のみです。
-  - 画像リンク: media/*.png（原寸）→ ../assets/*.jpg（1280px幅プレビュー）。原寸PNGはGitHub Releases配布（docs/release-notes-v0.1.0.md参照）
+  - 画像リンク: media/*.png（原寸）→ ../assets/*.jpg（1280px幅プレビュー）。原寸PNGは配布せず、プレビューJPEGのみ収録
   - 動画リンク: media/*.mp4 → GitHub Releases配布への案内文（大容量のためGit管理外）
   - ソースリンク: source/Aurelia/ → ../aurelia/、source/Aurelia-Rattle/ → ../aurelia-rattle/
   - データリンク: data/*.csv → data/*.csv（docs/data/ へ移動のため相対パスは不変）
@@ -9,10 +9,11 @@
   元ファイルのSHA-256は docs/baseline.md に記録しています。
 -->
 
-> **注記（リポジトリ移行時）**: 動画（aurelia.mp4 / rattle-film.mp4）と原寸PNGは
-> Git管理外とし、GitHub Releasesで配布します（[リリースノート案](release-notes-v0.1.0.md)）。
+> **注記（リポジトリ移行時）**: 動画（aurelia.mp4 / rattle-film.mp4）は
+> Git管理外とし、GitHub Releasesで配布します（[リリースノート](release-notes-v0.1.0.md)）。
 > 本文中「本編を開く」等の動画リンクはその配布先を指します。
-> 画像は1280px幅のプレビュー版です。ライセンスはコードApache-2.0、メディア・文書CC BY 4.0です（[LICENSES.md](../LICENSES.md)）。
+> 画像は1280px幅のプレビュー版のみで、原寸PNGは配布していません。
+> 追試3の再実行記述は2026-12-20の実機再実行で更新済みです。最新は [docs/reproduction.md](reproduction.md) を参照してください。ライセンスはコードApache-2.0、メディア・文書CC BY 4.0です（[LICENSES.md](../LICENSES.md)）。
 
 # 6バイトの「hello」から、環のある惑星へ
 **AIはどうやって公開直後のRattleとRTX 4070をつないだか**
