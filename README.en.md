@@ -6,7 +6,7 @@ Procedural sunset seascapes with a ringed planet, rendered entirely from code �
 
 ![Aurelia-Rattle film still: a tilted ring's shadow falls on the planet, sunset reflected on the sea](assets/rattle-film.jpg)
 
-**The films (3840×1620, 30 fps, 12 s, silent) are distributed via GitHub Releases**, not Git, due to their size. Full-resolution PNGs are in Releases as well. See [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) (Japanese).
+**The films (3840×1620, 30 fps, 12 s, silent) are distributed via GitHub Releases**, not Git, due to their size. See [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) (Japanese).
 
 > **License**: Original code is under the [Apache License 2.0](LICENSE); original media, documentation, and measurement data are under [CC BY 4.0](LICENSE-MEDIA.md). See [LICENSES.md](LICENSES.md) for scope and [docs/licenses-third-party.md](docs/licenses-third-party.md) for third-party material (both in Japanese).
 
@@ -26,7 +26,7 @@ An experiment connecting Anthropic's research-preview language [Rattle](https://
 
 ## Quick start
 
-Read [docs/reproduction.md](docs/reproduction.md) (Japanese) first. The scripts contain hard-coded environment-specific paths (`C:\ffmpeg\bin\ffmpeg.exe`, Visual Studio 18 Community, WSL distro name `Ubuntu`, etc.) and will not run as-is in a different environment. The published `run.ps1` scripts have been checked for home-directory resolution and syntax, but not yet re-run end-to-end (disclosed in the technical report).
+Read [docs/reproduction.md](docs/reproduction.md) (Japanese) first. The scripts contain hard-coded environment-specific paths (`C:\ffmpeg\bin\ffmpeg.exe`, Visual Studio 18 Community, WSL distro name `Ubuntu`, etc.) and will not run as-is in a different environment. The published `run.ps1` scripts were re-run end-to-end on the original machine on 2026-12-20 (still 1920×1080; film 3840×1620, 30 fps, 360 frames, 12.000 s; PowerShell 7 required). A fresh-environment rerun of the full procedure has not been done.
 
 ```powershell
 .\aurelia\Render.cmd                                   # Aurelia film (Windows)

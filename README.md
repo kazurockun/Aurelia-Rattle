@@ -6,7 +6,7 @@ RattleからCUDA Driver APIを直接呼び出し、PTXでGPUレンダリング�
 
 ![Aurelia-Rattle 動画中盤。傾いた環の影が惑星に落ち、水平線の夕日が海に映る](assets/rattle-film.jpg)
 
-**動画本編（3840×1620・30 fps・12秒・無音）は GitHub Releases で配布します**（大容量のためGit管理外）。原寸PNGも同様です。配布物一覧は [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) を参照してください。
+**動画本編（3840×1620・30 fps・12秒・無音）は GitHub Releases で配布します**（大容量のためGit管理外）。配布物一覧は [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) を参照してください。
 
 > **ライセンス**: 独自コードは [Apache License 2.0](LICENSE)、独自メディア・文書・測定データは [CC BY 4.0](LICENSE-MEDIA.md) です。対象範囲は [LICENSES.md](LICENSES.md)、第三者由来の部分（Rattle公式シーン由来の画像等）の扱いは [docs/licenses-third-party.md](docs/licenses-third-party.md) を参照してください。
 
@@ -30,7 +30,7 @@ Anthropicの研究プレビュー言語 [Rattle](https://github.com/anthropics/r
 
 ## クイックスタート
 
-前提の詳細・注意点は [docs/reproduction.md](docs/reproduction.md) を必ず読んでください。特に、スクリプト内には環境依存の絶対パス（`C:\ffmpeg\bin\ffmpeg.exe`、Visual Studio 18 Community、WSLディストリビューション名 `Ubuntu` 等）が固定されており、環境が違うとそのままでは動きません。公開版 `run.ps1` はホーム解決・構文確認までで、エンドツーエンドの再実行は未実施です（技術レポートに開示済み）。
+前提の詳細・注意点は [docs/reproduction.md](docs/reproduction.md) を必ず読んでください。特に、スクリプト内には環境依存の絶対パス（`C:\ffmpeg\bin\ffmpeg.exe`、Visual Studio 18 Community、WSLディストリビューション名 `Ubuntu` 等）が固定されており、環境が違うとそのままでは動きません。公開版 `run.ps1` は2026-12-20に元の実機でエンドツーエンド再実行済みです（静止画1920×1080、動画3840×1620・30fps・360フレーム・12.000秒。PowerShell 7必須）。新規環境での手順全体の再実行は未実施です。
 
 ### Aurelia（Windows）
 
@@ -71,7 +71,7 @@ aurelia/          C++/Direct3D版（renderer.cpp, Sunset.hlsl, build.cmd, Render
 aurelia-rattle/   Rattle+PTX版 静止画（main.rt, scene.ptx, build.sh, run.ps1）
   film/           同 動画版
 docs/             技術レポート・再現手順・ベンチマーク・データ・構成図
-assets/           プレビュー画像（1280px幅JPEG。原寸PNG・動画はReleases配布）
+assets/           プレビュー画像（1280px幅JPEG。動画はReleases配布）
 ```
 
-将来の拡張（シーン追加、エンジン分離等）を妨げないよう、作品ごとにトップレベルディレクトリを分け、文書とデータを `docs/` に集約しています。大容量ファイル（動画・ZIP・原寸PNG）はGit管理外とし、GitHub Releasesで配布します（`.gitignore` 参照）。
+将来の拡張（シーン追加、エンジン分離等）を妨げないよう、作品ごとにトップレベルディレクトリを分け、文書とデータを `docs/` に集約しています。大容量ファイル（動画等）はGit管理外とし、GitHub Releasesで配布します（`.gitignore` 参照）。
