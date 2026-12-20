@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 776" width="900" height="776" role="img" aria-labelledby="title desc">
+  <title id="title">Aurelia-Rattle の実行経路</title>
+  <desc id="desc">WSL2で動くRattleホストがCの呼出規約でCUDA Driver APIを使い、GPUでPTXを実行する。各フレームを同期してCPUへコピーし、Windows版FFmpegでPNGまたはMP4にする。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 7 4 0 8Z" fill="#586881"/>
+    </marker>
+    <style>
+      text {font-family:"Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;fill:#142740;font-size:18px}
+      .label {font-size:15px;font-weight:700;letter-spacing:1px}
+      .big {font-size:22px;font-weight:700}
+      .white {fill:#fff}
+      .line {fill:none;stroke:#586881;stroke-width:2.5;marker-end:url(#arr)}
+      .sub {font-size:16px;fill:#425370}
+    </style>
+  </defs>
+  <rect width="900" height="776" rx="20" fill="#f3f6fb"/>
+  <text x="36" y="46" class="big">Aurelia-Rattle　｜　1フレームが届くまで</text>
+  <text x="863" y="44" class="label" text-anchor="end">HOST → GPU → HOST</text>
+
+  <rect x="36" y="70" width="828" height="92" rx="12" fill="#193863"/>
+  <text x="58" y="101" class="label white">01　WSL2 / CPU</text>
+  <text x="58" y="136" class="big white">Rattle ホスト</text>
+  <text x="286" y="105" class="white">main.rt　デバイス選択・メモリ確保・描画ループ</text>
+  <text x="286" y="136" class="white">標準入力から scene.ptx を読み込む</text>
+  <path class="line" d="M450 162V206"/>
+  <text x="470" y="191" class="sub">FFI　unsafe extern "C"</text>
+
+  <rect x="36" y="212" width="828" height="84" rx="12" fill="#dfeafe" stroke="#b4c9e9"/>
+  <text x="58" y="246" class="big">CUDA Driver API</text>
+  <text x="58" y="275" class="sub">libcuda.so.1</text>
+  <text x="286" y="247">cuModuleLoadData　→　cuModuleGetFunction</text>
+  <text x="286" y="276">cuLaunchKernel　出力先 ＋ 動画のみフレーム番号</text>
+  <path class="line" d="M450 296V329"/>
+
+  <rect x="36" y="335" width="828" height="110" rx="12" fill="#11665f"/>
+  <text x="58" y="367" class="label white">02　RTX 4070</text>
+  <text x="58" y="403" class="big white">PTX　render</text>
+  <text x="286" y="367" class="white">16 × 16 スレッド ／ ブロック　　4 標本 ／ 画素</text>
+  <text x="286" y="397" class="white">星空・惑星・環・雲・海を計算</text>
+  <text x="286" y="427" class="white">GPU メモリに RGB24 を 1 枚分書き込む</text>
+
+  <path class="line" d="M450 445V505"/>
+  <text x="428" y="480" class="sub" text-anchor="end">同期　cuCtxSynchronize</text>
+  <text x="472" y="480" class="sub">転送　cuMemcpyDtoH_v2</text>
+
+  <rect x="36" y="511" width="828" height="80" rx="12" fill="#dfeafe" stroke="#b4c9e9"/>
+  <text x="58" y="544" class="label">03　WSL2 / CPU</text>
+  <text x="58" y="573" class="big">ホストメモリ</text>
+  <text x="286" y="545">RGB24 を標準出力へ　／　診断は標準エラーへ</text>
+  <text x="286" y="574" class="sub">動画はカーネル起動から出力までを 360 回反復し、領域を再利用</text>
+
+  <path class="line" d="M450 591V611H234V640"/>
+  <path class="line" d="M450 591V611H666V640"/>
+  <rect x="36" y="646" width="396" height="106" rx="12" fill="#ffedd7" stroke="#dfbb89"/>
+  <rect x="468" y="646" width="396" height="106" rx="12" fill="#ffedd7" stroke="#dfbb89"/>
+  <g text-anchor="middle">
+    <text x="234" y="675" class="label">静止画　1920 × 1080</text>
+    <text x="234" y="705">PPM → Windows 版 FFmpeg</text>
+    <text x="234" y="735" class="big">PNG</text>
+    <text x="666" y="675" class="label">動画　3840 × 1620</text>
+    <text x="666" y="705">パイプ → Windows 版 FFmpeg</text>
+    <text x="666" y="735" class="big">NVENC → H.264 / MP4</text>
+  </g>
+</svg>
