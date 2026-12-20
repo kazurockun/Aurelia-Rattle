@@ -1,0 +1,612 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// Signed value noise with five octaves. Rotate between octaves to break
+// up the grid in both the high clouds and the waves.
+.func (.param .f32 result) turbulence(.param .f32 sx, .param .f32 sy)
+{
+    .reg .f32 x,y,u,v,fx,fy,t,w,total,n<4>;
+    .reg .u32 h<4>,ix,iy,j,k;
+    .reg .pred again;
+    ld.param.f32 x,[sx];
+    ld.param.f32 y,[sy];
+    mov.f32 total,0.0;
+    mov.f32 w,0.58;
+    mov.u32 k,5;
+octave:
+    cvt.rmi.f32.f32 u,x;
+    cvt.rmi.f32.f32 v,y;
+    cvt.rzi.s32.f32 ix,u;
+    cvt.rzi.s32.f32 iy,v;
+    sub.f32 fx,x,u;
+    sub.f32 fy,y,v;
+    fma.rn.f32 t,fx,-2.0,3.0;
+    mul.f32 fx,fx,fx;
+    mul.f32 fx,fx,t;
+    fma.rn.f32 t,fy,-2.0,3.0;
+    mul.f32 fy,fy,fy;
+    mul.f32 fy,fy,t;
+
+    mul.lo.u32 h0,ix,0x9e3779b9;
+    mad.lo.u32 h0,iy,0x85ebca6b,h0;
+    add.u32 h1,h0,0x9e3779b9;
+    add.u32 h2,h0,0x85ebca6b;
+    add.u32 h3,h2,0x9e3779b9;
+    shr.u32 j,h0,16;
+    xor.b32 h0,h0,j;
+    mul.lo.u32 h0,h0,0x7feb352d;
+    shr.u32 j,h1,16;
+    xor.b32 h1,h1,j;
+    mul.lo.u32 h1,h1,0x7feb352d;
+    shr.u32 j,h2,16;
+    xor.b32 h2,h2,j;
+    mul.lo.u32 h2,h2,0x7feb352d;
+    shr.u32 j,h3,16;
+    xor.b32 h3,h3,j;
+    mul.lo.u32 h3,h3,0x7feb352d;
+    cvt.rn.f32.s32 n0,h0;
+    cvt.rn.f32.s32 n1,h1;
+    cvt.rn.f32.s32 n2,h2;
+    cvt.rn.f32.s32 n3,h3;
+    sub.f32 n1,n1,n0;
+    sub.f32 n3,n3,n2;
+    fma.rn.f32 n0,n1,fx,n0;
+    fma.rn.f32 n2,n3,fx,n2;
+    sub.f32 n2,n2,n0;
+    fma.rn.f32 n0,n2,fy,n0;
+    fma.rn.f32 total,n0,w,total;
+    mul.f32 w,w,0.525;
+    mul.f32 t,y,-1.22;
+    fma.rn.f32 u,x,1.64,t;
+    mul.f32 t,y,1.64;
+    fma.rn.f32 y,x,1.22,t;
+    add.f32 x,u,17.23;
+    sub.u32 k,k,1;
+    setp.ne.u32 again,k,0;
+    @again bra octave;
+    mul.f32 total,total,4.656612873e-10;
+    st.param.f32 [result],total;
+    ret;
+}
+
+.visible .entry render(.param .u64 out, .param .u32 frame)
+{
+    .reg .u64 addr,offset;
+    .reg .u32 ix,iy,bx,by,i,j,h,channel;
+    .reg .pred p,q,sea,disc;
+    .reg .f32 x,y,px,py,a,b,c,d,e,f,g,m,n,t,u,v,w;
+    .reg .f32 red,green,blue,sr,sg,sb;
+    .reg .f32 depth,farther,wave,slope,dx,dy,dist,halo,cloud;
+    .reg .f32 nx,ny,nz,rad,lat,light,belt,rim,ellipse;
+    .reg .f32 seconds,sunX,sunY,sunPower,spinSin,spinCos;
+    .param .f32 ax,ay,retnoise;
+
+    mov.u32 ix,%tid.x;
+    mov.u32 iy,%tid.y;
+    mov.u32 bx,%ctaid.x;
+    mov.u32 by,%ctaid.y;
+    mad.lo.u32 ix,bx,16,ix;
+    mad.lo.u32 iy,by,16,iy;
+    setp.ge.u32 p,ix,3840;
+    setp.ge.u32 q,iy,1620;
+    or.pred p,p,q;
+    @p ret;
+
+    // Common sky and reflection ephemeris at 30 frames per second.
+    ld.param.u32 j,[frame];
+    cvt.rn.f32.u32 seconds,j;
+    div.rn.f32 seconds,seconds,30.0;
+    fma.rn.f32 sunX,seconds,2.0,1430.0;
+    fma.rn.f32 sunY,seconds,8.25,605.0;
+    // The visible height falls from 122 to 41 as the disk sets.
+    sub.f32 a,745.0,sunY;
+    mul.sat.f32 a,a,0.0081967213;
+    fma.rn.f32 sunPower,a,0.67,0.33;
+    mul.f32 a,seconds,0.05;
+    sin.approx.f32 spinSin,a;
+    cos.approx.f32 spinCos,a;
+
+    mov.f32 sr,0.0;
+    mov.f32 sg,0.0;
+    mov.f32 sb,0.0;
+    mov.u32 i,0;
+sample_loop:
+    // Four rotated grid samples.
+    cvt.rn.f32.u32 px,ix;
+    cvt.rn.f32.u32 py,iy;
+    cvt.rn.f32.u32 a,i;
+    add.u32 j,i,1;
+    mad.lo.u32 j,i,2,j;
+    and.b32 j,j,3;
+    cvt.rn.f32.u32 b,j;
+    fma.rn.f32 a,a,0.25,0.125;
+    fma.rn.f32 b,b,0.25,0.125;
+    add.f32 px,px,a;
+    add.f32 py,py,b;
+    // Preserve the original vertical framing and open both sides.
+    fma.rn.f32 px,px,0.666666667,-320.0;
+    mul.f32 py,py,0.666666667;
+    mov.f32 x,px;
+    mov.f32 y,py;
+    sub.f32 depth,py,684.0;
+    setp.gt.f32 sea,depth,0.0;
+    @!sea bra sky;
+
+    // Perspective foreshortening. Warp the mirror ray with two wave
+    // scales, preserving large swells beneath the capillary ripples.
+    mul.f32 farther,depth,0.00252525;
+    sub.f32 x,px,960.0;
+    fma.rn.f32 t,depth,0.081,12.5;
+    div.approx.f32 a,x,t;
+    add.f32 t,depth,135.0;
+    div.approx.f32 b,-17600.0,t;
+    // Advect independent fields from the same unperturbed ray.
+    // At 30 Hz the two drifts move ~0.07 and ~0.19 finest cells/frame.
+    fma.rn.f32 c,a,3.93,89.4;
+    mul.f32 d,b,3.31;
+    fma.rn.f32 a,seconds,-0.104,a;
+    fma.rn.f32 b,seconds,-0.059,b;
+    st.param.f32 [ax],a;
+    st.param.f32 [ay],b;
+    call (retnoise),turbulence,(ax,ay);
+    ld.param.f32 wave,[retnoise];
+    fma.rn.f32 a,seconds,-0.29,c;
+    fma.rn.f32 b,seconds,-0.159,d;
+    fma.rn.f32 b,wave,1.35,b;
+    st.param.f32 [ax],a;
+    st.param.f32 [ay],b;
+    call (retnoise),turbulence,(ax,ay);
+    ld.param.f32 slope,[retnoise];
+    fma.rn.f32 wave,slope,0.56,wave;
+    fma.rn.f32 t,depth,2.18,58.0;
+    fma.rn.f32 u,depth,1.21,0.0;
+    fma.rn.f32 u,wave,t,u;
+    abs.f32 u,u;
+    sub.f32 y,684.0,u;
+    fma.rn.f32 t,depth,0.49,22.0;
+    fma.rn.f32 x,slope,t,px;
+
+sky:
+    // Indigo to violet, then a narrow coral haze at the waterline.
+    mul.sat.f32 t,y,0.00146199;
+    mul.f32 u,t,t;
+    mul.f32 v,u,u;
+    mul.f32 w,v,v;
+    fma.rn.f32 red,u,0.56,0.025;
+    fma.rn.f32 red,v,0.34,red;
+    fma.rn.f32 green,t,0.235,0.042;
+    fma.rn.f32 green,w,0.31,green;
+    fma.rn.f32 blue,t,0.71,0.145;
+    fma.rn.f32 blue,v,-0.36,blue;
+    sub.f32 dx,x,sunX;
+    sub.f32 dy,y,sunY;
+    mul.f32 a,dx,dx;
+    fma.rn.f32 a,dy,dy,a;
+    sqrt.approx.f32 dist,a;
+    mul.f32 b,dist,-0.00295;
+    ex2.approx.f32 halo,b;
+    fma.rn.f32 b,sunPower,0.36,0.64;
+    mul.f32 halo,halo,b;
+    fma.rn.f32 red,halo,0.53,red;
+    fma.rn.f32 green,halo,0.17,green;
+    fma.rn.f32 blue,halo,-0.09,blue;
+
+    // Diffuse stardust in a torn, diagonal filament.
+    mul.f32 a,x,0.004;
+    fma.rn.f32 b,x,-0.26,y;
+    sub.f32 c,b,17.0;
+    mul.f32 b,b,0.009;
+    st.param.f32 [ax],a;
+    st.param.f32 [ay],b;
+    call (retnoise),turbulence,(ax,ay);
+    ld.param.f32 n,[retnoise];
+    fma.rn.f32 c,n,97.0,c;
+    mul.f32 c,c,c;
+    mul.f32 c,c,-0.000044;
+    ex2.approx.f32 c,c;
+    fma.rn.sat.f32 a,n,1.21,0.47;
+    mul.f32 a,a,c;
+    fma.rn.f32 red,a,0.119,red;
+    fma.rn.f32 green,a,0.074,green;
+    fma.rn.f32 blue,a,0.149,blue;
+    @sea bra planet;
+
+    // A jittered star per cell, with a rare diffraction cross.
+    // Use floor on the expanded left side. The stride exceeds 160 cells.
+    mul.f32 a,x,0.0625;
+    mul.f32 b,y,0.0625;
+    cvt.rmi.s32.f32 h,a;
+    cvt.rmi.s32.f32 j,b;
+    cvt.rn.f32.s32 a,h;
+    cvt.rn.f32.s32 b,j;
+    fma.rn.f32 a,a,-16.0,x;
+    fma.rn.f32 b,b,-16.0,y;
+    mad.lo.u32 h,j,167,h;
+    mul.lo.u32 h,h,0x9e3779b9;
+    shr.u32 j,h,16;
+    xor.b32 h,h,j;
+    mul.lo.u32 h,h,0x7feb352d;
+    and.b32 j,h,255;
+    cvt.rn.f32.u32 c,j;
+    fma.rn.f32 a,c,-0.044,a;
+    sub.f32 a,a,2.4;
+    shr.u32 j,h,8;
+    and.b32 j,j,255;
+    cvt.rn.f32.u32 c,j;
+    fma.rn.f32 b,c,-0.044,b;
+    sub.f32 b,b,2.4;
+    shr.u32 j,h,16;
+    cvt.rn.f32.u32 c,j;
+    mul.f32 c,c,0.000015259;
+    mul.f32 c,c,c;
+    mul.f32 c,c,c;
+    mul.f32 a,a,a;
+    mul.f32 b,b,b;
+    add.f32 d,a,b;
+    fma.rn.f32 e,c,3.16,-3.82;
+    mul.f32 e,e,d;
+    ex2.approx.f32 e,e;
+    mul.f32 f,d,-0.14;
+    ex2.approx.f32 f,f;
+    fma.rn.f32 e,f,0.11,e;
+    setp.gt.f32 p,c,0.983;
+    min.f32 f,a,b;
+    mul.f32 d,d,-0.063;
+    fma.rn.f32 d,f,-4.0,d;
+    ex2.approx.f32 d,d;
+    @p fma.rn.f32 e,d,0.72,e;
+    fma.rn.sat.f32 d,t,-1.52,1.24;
+    // Cell-specific phase and rate, fixed star centers.
+    and.b32 j,h,65535;
+    cvt.rn.f32.u32 a,j;
+    mul.f32 a,a,0.000095874;
+    fma.rn.f32 b,c,1.33,0.92;
+    fma.rn.f32 a,seconds,b,a;
+    sin.approx.f32 a,a;
+    fma.rn.f32 a,a,0.22,1.0;
+    mul.f32 e,e,a;
+    mul.f32 e,e,c;
+    mul.f32 e,e,d;
+    fma.rn.f32 red,e,0.94,red;
+    fma.rn.f32 green,e,0.94,green;
+    add.f32 blue,blue,e;
+
+planet:
+    // Project onto ring major/minor axes. The visible hemisphere has
+    // positive z, and the near half of the ring has positive v.
+    sub.f32 nx,x,595.0;
+    sub.f32 ny,y,336.0;
+    mul.f32 nx,nx,0.00371747;
+    mul.f32 ny,ny,0.00371747;
+    mul.f32 u,ny,-0.41;
+    fma.rn.f32 u,nx,0.91208,u;
+    mul.f32 v,ny,0.91208;
+    fma.rn.f32 v,nx,0.41,v;
+    mul.f32 a,nx,nx;
+    fma.rn.f32 a,ny,ny,a;
+    sqrt.approx.f32 rad,a;
+    sub.f32 b,1.0,rad;
+    abs.f32 b,b;
+    mul.f32 b,b,-10.0;
+    ex2.approx.f32 b,b;
+    fma.rn.sat.f32 c,nx,0.45,0.53;
+    mul.f32 b,b,c;
+    fma.rn.f32 red,b,0.39,red;
+    fma.rn.f32 green,b,0.24,green;
+    fma.rn.f32 blue,b,0.32,blue;
+    setp.le.f32 disc,rad,1.0;
+    @!disc bra rings;
+    sub.f32 a,1.0,a;
+    max.f32 a,a,0.0;
+    sqrt.approx.f32 nz,a;
+    mul.f32 lat,v,0.95882;
+    fma.rn.f32 lat,nz,-0.284,lat;
+    mul.f32 light,nx,0.843;
+    fma.rn.f32 light,ny,0.474,light;
+    fma.rn.f32 light,nz,-0.255,light;
+
+    // Sheared, turbulent gas belts sampled on the curved surface.
+    // Rotate the sample around the polar axis in equatorial coordinates.
+    // Reconstruct the original z for the shear, leaving the light fixed.
+    mul.f32 c,v,0.284;
+    fma.rn.f32 c,nz,0.95882,c;
+    mul.f32 d,c,spinSin;
+    neg.f32 d,d;
+    fma.rn.f32 d,u,spinCos,d;
+    mul.f32 e,c,spinCos;
+    fma.rn.f32 e,u,spinSin,e;
+    sub.f32 e,e,c;
+    fma.rn.f32 e,e,0.95882,nz;
+    mul.f32 a,d,3.5;
+    fma.rn.f32 a,e,1.9,a;
+    mul.f32 b,lat,15.1;
+    st.param.f32 [ax],a;
+    st.param.f32 [ay],b;
+    call (retnoise),turbulence,(ax,ay);
+    ld.param.f32 n,[retnoise];
+    fma.rn.f32 b,n,0.049,lat;
+    mul.f32 a,d,11.0;
+    mul.f32 c,b,83.0;
+    st.param.f32 [ax],a;
+    st.param.f32 [ay],c;
+    call (retnoise),turbulence,(ax,ay);
+    ld.param.f32 m,[retnoise];
+    mul.f32 c,b,29.0;
+    sin.approx.f32 c,c;
+    fma.rn.f32 belt,c,0.187,0.56;
+    mul.f32 c,b,74.0;
+    sin.approx.f32 c,c;
+    fma.rn.f32 belt,c,0.12,belt;
+    mul.f32 c,b,193.0;
+    sin.approx.f32 c,c;
+    fma.rn.f32 belt,c,0.064,belt;
+    fma.rn.f32 belt,m,0.36,belt;
+    fma.rn.sat.f32 belt,n,0.21,belt;
+
+    // Intersect the ray toward the sun with the ring plane to cast
+    // the ring's shadow onto the northern hemisphere.
+    mul.f32 a,lat,-1.22;
+    fma.rn.f32 b,light,2.0,a;
+    fma.rn.f32 b,b,a,1.0;
+    setp.gt.f32 p,a,0.0;
+    setp.gt.f32 q,b,1.78;
+    and.pred p,p,q;
+    setp.lt.f32 q,b,4.16;
+    and.pred p,p,q;
+    fma.rn.sat.f32 a,light,1.03,0.125;
+    sqrt.approx.f32 a,a;
+    fma.rn.f32 b,belt,0.58,0.47;
+    mul.f32 a,a,b;
+    @p mul.f32 a,a,0.56;
+    fma.rn.f32 red,a,1.04,0.039;
+    fma.rn.f32 green,a,0.57,0.051;
+    fma.rn.f32 blue,a,0.38,0.153;
+    fma.rn.sat.f32 b,light,5.1,1.72;
+    mul.f32 b,b,belt;
+    fma.rn.f32 red,b,0.106,red;
+    fma.rn.f32 blue,b,0.21,blue;
+    fma.rn.f32 green,b,0.072,green;
+    mul.f32 b,nz,-4.2;
+    ex2.approx.f32 rim,b;
+    fma.rn.sat.f32 c,light,0.79,0.45;
+    mul.f32 c,c,rim;
+    fma.rn.f32 red,rim,0.11,red;
+    fma.rn.f32 red,c,0.65,red;
+    fma.rn.f32 green,rim,0.325,green;
+    fma.rn.f32 green,c,0.16,green;
+    fma.rn.f32 blue,rim,0.62,blue;
+    mul.f32 a,rim,rim;
+    mul.f32 a,a,a;
+    fma.rn.f32 red,a,0.32,red;
+    fma.rn.f32 green,a,0.25,green;
+    fma.rn.f32 blue,a,0.16,blue;
+    setp.lt.f32 p,v,0.0;
+    @p bra atmosphere;
+
+rings:
+    // Foreshortened annuli. Smooth density falloff, narrow gaps,
+    // and isolated filaments around the two broad bright rings.
+    mul.f32 a,v,3.52113;
+    mul.f32 a,a,a;
+    fma.rn.f32 a,u,u,a;
+    sqrt.approx.f32 ellipse,a;
+    setp.lt.f32 p,ellipse,1.125;
+    setp.gt.f32 q,ellipse,2.18;
+    or.pred p,p,q;
+    @p bra atmosphere;
+    mul.f32 a,ellipse,37.0;
+    sin.approx.f32 a,a;
+    fma.rn.f32 m,a,0.119,0.69;
+    mul.f32 a,ellipse,191.4;
+    sin.approx.f32 a,a;
+    fma.rn.f32 m,a,0.082,m;
+    mul.f32 a,ellipse,447.0;
+    sin.approx.f32 a,a;
+    fma.rn.f32 m,a,0.097,m;
+    mul.f32 a,ellipse,946.0;
+    sin.approx.f32 a,a;
+    fma.rn.f32 m,a,0.077,m;
+    fma.rn.sat.f32 a,ellipse,1.86,-2.09;
+    mul.f32 m,m,a;
+    setp.gt.f32 p,ellipse,1.749;
+    @p mul.f32 m,m,0.15;
+    setp.gt.f32 p,ellipse,1.797;
+    @p mul.f32 m,m,5.4;
+    setp.gt.f32 p,ellipse,1.976;
+    @p mul.f32 m,m,0.19;
+    sub.f32 a,ellipse,1.359;
+    abs.f32 a,a;
+    setp.lt.f32 p,a,0.009;
+    @p mov.f32 m,0.69;
+    sub.f32 a,ellipse,1.672;
+    abs.f32 a,a;
+    setp.lt.f32 p,a,0.017;
+    @p mul.f32 m,m,0.35;
+    sub.f32 a,ellipse,1.913;
+    abs.f32 a,a;
+    setp.lt.f32 p,a,0.008;
+    @p mul.f32 m,m,0.14;
+    sub.f32 a,ellipse,2.07;
+    abs.f32 a,a;
+    setp.lt.f32 p,a,0.006;
+    @p mov.f32 m,0.73;
+    sub.f32 a,ellipse,2.15;
+    abs.f32 a,a;
+    setp.lt.f32 p,a,0.003;
+    @p mov.f32 m,0.49;
+    // Rotate a three-lobed density variation in the deprojected plane.
+    // The radial gaps, silhouette and order of occultation stay fixed.
+    mul.f32 a,v,3.52113;
+    mul.f32 a,a,spinSin;
+    neg.f32 a,a;
+    fma.rn.f32 a,u,spinCos,a;
+    div.approx.f32 a,a,ellipse;
+    mul.f32 b,a,a;
+    fma.rn.f32 b,b,4.0,-3.0;
+    mul.f32 b,b,a;
+    fma.rn.f32 b,b,0.118,1.0;
+    mul.sat.f32 m,m,b;
+    fma.rn.sat.f32 a,u,0.19,0.67;
+    fma.rn.f32 b,a,0.92,0.343;
+    fma.rn.f32 c,a,0.51,0.386;
+    fma.rn.f32 d,a,0.186,0.69;
+    sub.f32 b,b,red;
+    sub.f32 c,c,green;
+    sub.f32 d,d,blue;
+    fma.rn.f32 red,b,m,red;
+    fma.rn.f32 green,c,m,green;
+    fma.rn.f32 blue,d,m,blue;
+
+atmosphere:
+    // Blend the distant disk into the low atmosphere. Thin clouds
+    // drift in front of both the planet and the setting sun.
+    mul.f32 a,t,t;
+    mul.f32 a,a,a;
+    mul.f32 a,a,0.71;
+    sub.f32 b,0.97,red;
+    sub.f32 c,0.47,green;
+    sub.f32 d,0.53,blue;
+    fma.rn.f32 red,b,a,red;
+    fma.rn.f32 green,c,a,green;
+    fma.rn.f32 blue,d,a,blue;
+    fma.rn.f32 c,seconds,-8.0,x;
+    mul.f32 a,c,0.0056;
+    fma.rn.f32 b,y,0.048,121.0;
+    fma.rn.f32 b,c,0.0019,b;
+    st.param.f32 [ax],a;
+    st.param.f32 [ay],b;
+    call (retnoise),turbulence,(ax,ay);
+    ld.param.f32 cloud,[retnoise];
+    fma.rn.sat.f32 a,t,2.92,-1.53;
+    fma.rn.sat.f32 b,cloud,1.88,-0.24;
+    mul.f32 b,b,a;
+    fma.rn.f32 red,b,0.146,red;
+    fma.rn.f32 green,b,0.132,green;
+    fma.rn.f32 blue,b,0.073,blue;
+
+    // Multiple scattering scales, a horizontal flare and a hot core.
+    mul.f32 a,halo,halo;
+    mul.f32 a,a,a;
+    fma.rn.f32 red,a,0.51,red;
+    fma.rn.f32 green,a,0.355,green;
+    fma.rn.f32 blue,a,-0.193,blue;
+    abs.f32 a,dy;
+    mul.f32 a,a,-0.061;
+    fma.rn.f32 a,dist,-0.0049,a;
+    ex2.approx.f32 a,a;
+    mul.f32 a,a,sunPower;
+    fma.rn.f32 red,a,0.31,red;
+    fma.rn.f32 green,a,0.24,green;
+    fma.rn.f32 blue,a,0.064,blue;
+    sub.f32 a,dist,61.0;
+    max.f32 b,a,0.0;
+    mul.f32 b,b,-0.042;
+    ex2.approx.f32 b,b;
+    mul.f32 b,b,sunPower;
+    fma.rn.f32 red,b,0.32,red;
+    fma.rn.f32 green,b,0.24,green;
+    fma.rn.f32 blue,b,0.125,blue;
+    setp.lt.f32 p,a,0.0;
+    @p mov.f32 red,1.44;
+    @p mov.f32 green,1.26;
+    @p fma.rn.f32 blue,dy,-0.0022,0.916;
+    fma.rn.sat.f32 b,cloud,2.5,-0.58;
+    fma.rn.sat.f32 c,t,6.0,-4.57;
+    mul.f32 b,b,c;
+    fma.rn.f32 red,b,-0.086,red;
+    fma.rn.f32 green,b,-0.145,green;
+    fma.rn.f32 blue,b,-0.072,blue;
+    @!sea bra resolve;
+
+    // The component reflecting higher sky darkens at grazing slopes.
+    // Subsurface blue keeps the unlit facets out of pure black.
+    fma.rn.f32 a,farther,-0.294,0.689;
+    fma.rn.sat.f32 a,wave,0.26,a;
+    mul.f32 b,a,a;
+    fma.rn.f32 b,b,0.70,0.33;
+    mul.f32 red,red,b;
+    mul.f32 green,green,b;
+    fma.rn.f32 blue,blue,b,0.067;
+    fma.rn.f32 red,a,0.037,red;
+    fma.rn.f32 green,a,0.089,green;
+    fma.rn.f32 blue,a,0.142,blue;
+    // The scattered solar glitter widens toward the observer. Its
+    // bright facets break up into gold flecks along the wave crests.
+    sub.f32 a,px,sunX;
+    fma.rn.f32 b,farther,178.0,49.0;
+    fma.rn.f32 a,slope,b,a;
+    fma.rn.f32 b,farther,79.0,65.0;
+    div.approx.f32 a,a,b;
+    mul.f32 a,a,a;
+    mul.f32 b,a,-0.74;
+    ex2.approx.f32 b,b;
+    fma.rn.f32 c,wave,0.78,0.08;
+    fma.rn.f32 c,slope,0.65,c;
+    abs.f32 c,c;
+    fma.rn.sat.f32 d,c,-7.3,1.28;
+    mul.f32 d,d,b;
+    fma.rn.f32 e,farther,-0.46,1.02;
+    mul.f32 e,e,sunPower;
+    mul.f32 d,d,e;
+    fma.rn.f32 red,d,1.39,red;
+    fma.rn.f32 green,d,0.96,green;
+    fma.rn.f32 blue,d,0.39,blue;
+    mul.f32 a,a,-0.099;
+    ex2.approx.f32 a,a;
+    mul.f32 a,a,e;
+    fma.rn.f32 red,a,0.286,red;
+    fma.rn.f32 green,a,0.131,green;
+    fma.rn.f32 blue,a,-0.048,blue;
+
+resolve:
+    add.f32 sr,sr,red;
+    add.f32 sg,sg,green;
+    add.f32 sb,sb,blue;
+    add.u32 i,i,1;
+    setp.lt.u32 p,i,4;
+    @p bra sample_loop;
+
+    // Feather the highlight shoulder and dither before quantization.
+    mad.lo.u32 j,iy,3840,ix;
+    mul.lo.u32 h,j,0x9e3779b9;
+    shr.u32 i,h,16;
+    xor.b32 h,h,i;
+    mul.lo.u32 h,h,0x7feb352d;
+    cvt.rn.f32.s32 a,h;
+    mul.f32 a,a,3.6e-10;
+    mul.f32 sr,sr,0.25;
+    mul.f32 sg,sg,0.25;
+    mul.f32 sb,sb,0.25;
+    sub.f32 b,sr,0.85;
+    max.f32 b,b,0.0;
+    add.f32 c,b,0.15;
+    div.approx.f32 c,b,c;
+    neg.f32 c,c;
+    fma.rn.sat.f32 sr,b,c,sr;
+    sub.f32 b,sg,0.85;
+    max.f32 b,b,0.0;
+    add.f32 c,b,0.15;
+    div.approx.f32 c,b,c;
+    neg.f32 c,c;
+    fma.rn.sat.f32 sg,b,c,sg;
+    sub.f32 b,sb,0.85;
+    max.f32 b,b,0.0;
+    add.f32 c,b,0.15;
+    div.approx.f32 c,b,c;
+    neg.f32 c,c;
+    fma.rn.sat.f32 sb,b,c,sb;
+    fma.rn.f32 sr,sr,255.0,a;
+    fma.rn.f32 sg,sg,255.0,a;
+    fma.rn.f32 sb,sb,255.0,a;
+    ld.param.u64 addr,[out];
+    mul.wide.u32 offset,j,3;
+    add.u64 addr,addr,offset;
+    cvt.rni.u32.f32 channel,sr;
+    st.global.u8 [addr],channel;
+    cvt.rni.u32.f32 channel,sg;
+    st.global.u8 [addr+1],channel;
+    cvt.rni.u32.f32 channel,sb;
+    st.global.u8 [addr+2],channel;
+    ret;
+}
