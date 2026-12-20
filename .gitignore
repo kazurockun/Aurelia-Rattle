@@ -1,0 +1,44 @@
+# 大容量メディア（GitHub Releasesで配布。Git管理外）
+*.mp4
+*.zip
+# 原寸PNGはReleases配布（assets/ のプレビューJPEGのみGit管理）
+# 必要な場合は個別に git add -f すること
+media/
+
+# ビルド生成物
+build/
+out/
+output/
+*.obj
+*.object
+*.exe
+*.pdb
+*.lib
+*.dll
+app
+image
+imports.o
+*.cubin
+*.ptx.tmp
+
+# 中間・出力ファイル
+*.ppm
+*.partial.mp4
+scene.partial.mp4
+final-*/
+
+# キャッシュ・作業領域
+.cache/
+__pycache__/
+*.log
+*.tmp
+*.bak
+*~
+
+# エディタ・OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,13 @@
+# BashスクリプトとRattle/PTXソースはLF必須（WSLで実行するため）
+*.sh text eol=lf
+*.rt text eol=lf
+*.ptx text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.svg text eol=lf
+# Windows側スクリプト・ソース（現状LF。変換しない）
+*.cmd text eol=lf
+*.ps1 text eol=lf
+*.cpp text eol=lf
+*.hlsl text eol=lf
+*.jpg binary
