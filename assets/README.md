@@ -1,6 +1,6 @@
 # assets
 
-README表示用のプレビュー画像（1280px幅、JPEG quality 85）です。原寸PNG（2.5〜5.5 MB）と動画はGit管理外とし、GitHub Releasesで配布します。Git履歴を軽く保ち、クローンを速くするためです。
+README表示用のプレビュー画像（1280px幅、JPEG quality 85）です。動画はGit管理外とし、GitHub Releasesで配布します。原寸PNGは配布していません（プレビューJPEGのみ）。Git履歴を軽く保ち、クローンを速くするためです。
 
 | ファイル | 元画像 | 元寸法 |
 |---|---|---|
