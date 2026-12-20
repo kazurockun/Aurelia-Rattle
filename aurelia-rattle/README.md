@@ -17,4 +17,4 @@ Anthropicの研究プレビュー言語 [Rattle](https://github.com/anthropics/r
 - PTXは `.target sm_89`（RTX 4070）固定。別GPU世代での互換性は未確認です。
 - 公開版 `run.ps1` は2026-12-20に実機でエンドツーエンド再実行済みです（静止画1920×1080、動画3840×1620・30fps・360フレーム・12.000秒。PowerShell 7必須（`#requires 7.0`、5.1では実行不可））。
 - 前提: WSL2（ディストリビューション名 `Ubuntu` 固定、Windows相互運用有効）、`/usr/lib/wsl/lib` のCUDAドライバー、デバイス0、`C:\ffmpeg\bin\ffmpeg.exe`、PowerShell 7。Rattleコンパイラの構築を含む手順は [../docs/reproduction.md](../docs/reproduction.md) を参照してください。
-- 構成図: [../docs/architecture.svg](../docs/architecture.svg)。動画本編と原寸PNGはGitHub Releasesで配布します。
+- 構成図: [../docs/architecture.svg](../docs/architecture.svg)。動画本編はGitHub Releasesで配布します。
