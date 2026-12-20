@@ -1,0 +1,64 @@
+対象,試行,条件,区間・指標,値,単位,出典区分
+Aurelia,修正前,3840×1620 30fps 360枚 H.264 NVENC,Render.cmd ビルド込み,17.4890762,s,開発記録
+Aurelia,修正前,3840×1620 30fps 360枚 H.264 NVENC,Rendering Aurelia... 受信から終了,12.7687045,s,開発記録
+Aurelia,修正前,3840×1620 30fps 360枚 H.264 NVENC,Aurelia.exe プロセス生存時間,12.4991083,s,開発記録
+Aurelia,修正前,3840×1620 30fps 360枚 H.264 NVENC,FFmpeg 全復号 null elapsed,1.73,s,開発記録
+Aurelia,修正前,3840×1620 30fps 360枚 H.264 NVENC,FFmpeg PNG 3枚抽出 elapsed,2.11,s,開発記録
+Aurelia,修正前,3840×1620 30fps 360枚 H.264 NVENC,MP4 サイズ,108173599,B,開発記録
+Aurelia,修正後,3840×1620 30fps 360枚 H.264 NVENC,Render.cmd ビルド込み,16.9818853,s,開発記録
+Aurelia,修正後,3840×1620 30fps 360枚 H.264 NVENC,Rendering Aurelia... 受信から終了,12.4200577,s,開発記録
+Aurelia,修正後,3840×1620 30fps 360枚 H.264 NVENC,Aurelia.exe プロセス生存時間,12.1370273,s,開発記録
+Aurelia,修正後,3840×1620 30fps 360枚 H.264 NVENC,FFmpeg 全復号 null elapsed,1.69,s,開発記録
+Aurelia,修正後,3840×1620 30fps 360枚 H.264 NVENC,FFmpeg PNG 3枚抽出 elapsed,2.07,s,開発記録
+Aurelia,修正後,3840×1620 30fps 360枚 H.264 NVENC,MP4 サイズ,108175430,B,開発記録
+Rattle,bootstrap 1,"WSL2 taskset 0,2,4,6,8,10 JOBS=6",bootstrap 全体,13752,s,開発記録
+Rattle,bootstrap 1,"WSL2 taskset 0,2,4,6,8,10 JOBS=6",build ディレクトリ,7.4,G,開発記録
+Rattle,bootstrap 1,"WSL2 taskset 0,2,4,6,8,10 JOBS=6",コンパイラ,111869920,B,開発記録
+Rattle,bootstrap 1,"WSL2 taskset 0,2,4,6,8,10 JOBS=6",WSL全体 free used 別途観測,8.8,Gi,開発記録
+Rattle,bootstrap 1,"WSL2 taskset 0,2,4,6,8,10 JOBS=6",メモリ実ピーク,,Gi,開発記録
+Rattle,cat 1,"WSL2 taskset 0,2,4,6,8,10 --jobs=6",Bazel Elapsed time,514.518,s,開発記録
+Rattle,cat 1,"WSL2 taskset 0,2,4,6,8,10 --jobs=6",Bazel Critical Path,459.16,s,開発記録
+Rattle,cat 1,"WSL2 taskset 0,2,4,6,8,10 --jobs=6",Bazel actions,59,件,開発記録
+Rattle,cat 1,"WSL2 taskset 0,2,4,6,8,10 --jobs=6",一致した標準出力,6,B,開発記録
+Rattle,cat 1,"WSL2 taskset 0,2,4,6,8,10 --jobs=6",cat 後の作業ディレクトリ全体,19,G,開発記録
+公式 ray_tracer,build 1,"WSL2 taskset 0,2,4,6,8,10 bazel build",Bazel Elapsed time,49.745,s,実行ログ転記
+公式 ray_tracer,build 1,"WSL2 taskset 0,2,4,6,8,10 bazel build",Bazel Critical Path,44.33,s,実行ログ転記
+公式 ray_tracer,build 1,"WSL2 taskset 0,2,4,6,8,10 bazel build",Bazel actions,88,件,実行ログ転記
+公式 ray_tracer,build 1,"WSL2 taskset 0,2,4,6,8,10 bazel build",shell real,49.805,s,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力",real,133.941,s,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力",user,755.389,s,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力",sys,1.679,s,実行ログ転記
+公式 ray_tracer,town 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力",real,10.143,s,実行ログ転記
+公式 ray_tracer,town 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力",user,59.755,s,実行ログ転記
+公式 ray_tracer,town 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力",sys,0.112,s,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力 ps ELAPSED 00:17",ps %CPU,337,%,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力 ps ELAPSED 00:17",ps NLWP,257,threads,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力 ps ELAPSED 00:17",ps RSS,1030960,KiB,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力 ps ELAPSED 01:31",ps %CPU,550,%,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力 ps ELAPSED 01:31",ps NLWP,257,threads,実行ログ転記
+公式 ray_tracer,room 1,"WSL2 taskset 0,2,4,6,8,10 fast 1920×1080 256 samples Windows側PPM出力 ps ELAPSED 01:31",ps RSS,1042876,KiB,実行ログ転記
+公式 ray_tracer,test 1,"WSL2 taskset 0,2,4,6,8,10 bazel test",2件全体,18.059,s,実行ログ転記
+公式 ray_tracer,test 1,"WSL2 taskset 0,2,4,6,8,10 bazel test",run_test,11.3,s,実行ログ転記
+公式 ray_tracer,test 1,"WSL2 taskset 0,2,4,6,8,10 bazel test",verdict_test,0.1,s,実行ログ転記
+Aurelia-Rattle,静止画 PPM 1,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド済み app → PPM,real,0.567,s,開発記録
+Aurelia-Rattle,静止画 PPM 1,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド済み app → PPM,user,0.072,s,開発記録
+Aurelia-Rattle,静止画 PPM 1,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド済み app → PPM,sys,0.128,s,開発記録
+Aurelia-Rattle,静止画 PPM 1,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド済み app → PPM,PPM サイズ,6220817,B,開発記録
+Aurelia-Rattle,静止画 PNG 1,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド・PNG変換込み,pwsh 起動から終了,1.544,s,開発記録
+Aurelia-Rattle,静止画 PNG 1,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド・PNG変換込み,PPM サイズ,6220817,B,開発記録
+Aurelia-Rattle,静止画 PNG 2,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド・PNG変換込み,pwsh 起動から終了,1.463,s,開発記録
+Aurelia-Rattle,静止画 PNG 2,WSL2 1920×1080 CUDA_CACHE_DISABLE=1 ビルド・PNG変換込み,PPM サイズ,6220817,B,開発記録
+Aurelia-Rattle film,出力検査 1,3840×1620 360枚 app | wc -c 保存なし,real,9.757,s,開発記録
+Aurelia-Rattle film,出力検査 1,3840×1620 360枚 app | wc -c 保存なし,user,2.155,s,開発記録
+Aurelia-Rattle film,出力検査 1,3840×1620 360枚 app | wc -c 保存なし,sys,6.606,s,開発記録
+Aurelia-Rattle film,出力検査 1,3840×1620 360枚 app | wc -c 保存なし,RGB24 標準出力,6718464000,B,開発記録
+Aurelia-Rattle film,本番 1,3840×1620 30fps 360枚 H.264 NVENC,app 起動前から MP4 閉鎖,46.174,s,開発記録
+Aurelia-Rattle film,本番 1,3840×1620 30fps 360枚 H.264 NVENC,ビルド開始から MP4 閉鎖,46.357,s,開発記録
+Aurelia-Rattle film,本番 1,3840×1620 30fps 360枚 H.264 NVENC,起動スクリプト内の全復号 framemd5,4.180,s,開発記録
+Aurelia-Rattle film,本番 1,3840×1620 30fps 360枚 H.264 NVENC,MP4 サイズ,84038367,B,開発記録
+Aurelia-Rattle film,本番 1,3840×1620 30fps 360枚 H.264 NVENC,別途再検査 framemd5 elapsed,4.07,s,開発記録
+Aurelia-Rattle film,本番 1,3840×1620 30fps 360枚 H.264 NVENC,復号時の固有フレーム,360,枚,開発記録
+Aurelia-Rattle film,本番 1,960×405 yuv444p signalstats.YDIF,隣接ペア,359,組,開発記録
+Aurelia-Rattle film,本番 1,960×405 yuv444p signalstats.YDIF,最小,0.127065,YDIF,開発記録
+Aurelia-Rattle film,本番 1,960×405 yuv444p signalstats.YDIF,最大,0.31777,YDIF,開発記録
+Aurelia-Rattle film,本番 1,960×405 yuv444p signalstats.YDIF,平均,0.160641545961003,YDIF,開発記録

@@ -1,0 +1,13 @@
+path,physical_lines
+source/Aurelia/build.cmd,14
+source/Aurelia/Render.cmd,11
+source/Aurelia/renderer.cpp,191
+source/Aurelia/Sunset.hlsl,459
+source/Aurelia-Rattle/run.ps1,46
+source/Aurelia-Rattle/build.sh,27
+source/Aurelia-Rattle/main.rt,162
+source/Aurelia-Rattle/scene.ptx,549
+source/Aurelia-Rattle/film/run.ps1,96
+source/Aurelia-Rattle/film/build.sh,27
+source/Aurelia-Rattle/film/main.rt,176
+source/Aurelia-Rattle/film/scene.ptx,612
